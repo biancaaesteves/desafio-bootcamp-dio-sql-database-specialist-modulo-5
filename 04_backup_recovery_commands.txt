@@ -1,0 +1,90 @@
+-- =====================================================
+-- 04_backup_recovery_commands.sql
+-- Desafio DIO: Backup e Recovery via terminal
+-- Parte 2: Backup e Recovery
+-- =====================================================
+
+-- =====================================================
+-- 1. Acessar diretório desejado
+-- =====================================================
+cd C:\Program Files\MySQL\MySQL Server 8.0\bin
+
+-- ou no Linux:
+-- cd /usr/bin
+
+-- =====================================================
+-- 2. Backup completo de um banco específico
+-- Estrutura + dados + rotinas + eventos + triggers
+-- =====================================================
+mysqldump -u root -p --databases ecommerce --routines --triggers --events > ecommerce_full_backup.sql
+
+mysqldump -u root -p --databases company_constraints --routines --triggers --events > company_full_backup.sql
+
+mysqldump -u root -p --databases transactionExample --routines --triggers --events > transaction_full_backup.sql
+
+-- =====================================================
+-- 3. Backup lógico separado
+-- 3.1 Estrutura (DDL)
+-- =====================================================
+mysqldump -u root -p --no-data ecommerce > ecommerce_schema.sql
+mysqldump -u root -p --no-data company_constraints > company_schema.sql
+mysqldump -u root -p --no-data transactionExample > transaction_schema.sql
+
+-- =====================================================
+-- 3.2 Dados (DML)
+-- =====================================================
+mysqldump -u root -p --no-create-info ecommerce > ecommerce_data.sql
+mysqldump -u root -p --no-create-info company_constraints > company_data.sql
+mysqldump -u root -p --no-create-info transactionExample > transaction_data.sql
+
+-- =====================================================
+-- 4. Backup de todos os bancos
+-- Inclui bancos existentes no servidor
+-- =====================================================
+mysqldump -u root -p --all-databases --routines --triggers --events > all_databases_backup.sql
+
+-- =====================================================
+-- 5. Criar novo banco para recovery
+-- Executar no MySQL
+-- =====================================================
+mysql -u root -p
+
+CREATE DATABASE IF NOT EXISTS ecommerce_recovery;
+CREATE DATABASE IF NOT EXISTS company_constraints_recovery;
+CREATE DATABASE IF NOT EXISTS transaction_recovery;
+
+-- =====================================================
+-- 6. Recovery de backup completo
+-- =====================================================
+mysql -u root -p ecommerce_recovery < ecommerce_full_backup.sql
+mysql -u root -p company_constraints_recovery < company_full_backup.sql
+mysql -u root -p transaction_recovery < transaction_full_backup.sql
+
+-- =====================================================
+-- 7. Recovery com estrutura e dados separados
+-- =====================================================
+mysql -u root -p ecommerce_recovery < ecommerce_schema.sql
+mysql -u root -p ecommerce_recovery < ecommerce_data.sql
+
+mysql -u root -p company_constraints_recovery < company_schema.sql
+mysql -u root -p company_constraints_recovery < company_data.sql
+
+mysql -u root -p transaction_recovery < transaction_schema.sql
+mysql -u root -p transaction_recovery < transaction_data.sql
+
+-- =====================================================
+-- 8. Verificação após recovery
+-- =====================================================
+mysql -u root -p
+
+USE ecommerce_recovery;
+SHOW TABLES;
+SELECT * FROM produto;
+
+USE company_constraints_recovery;
+SHOW TABLES;
+SELECT * FROM employee;
+
+USE transaction_recovery;
+SHOW TABLES;
+SELECT * FROM orders;
